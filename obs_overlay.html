@@ -14,7 +14,7 @@ var KEYN="rr_zoom_obs",KEYP="rr_zoom_obs_play",KEYL="rr_zoom_lb",d=document.docu
 try{framed=window.top!==window.self;}catch(e){framed=true;}
 function clampZ(v){v=parseFloat(v);if(!(v>0))return 1;return Math.min(2,Math.max(.5,Math.round(v*100)/100));}
 function isPlay(){var g=document.getElementById("grid");return !!(g&&g.classList.contains("single"));}
-function isLb(){try{return localStorage.getItem("rr_obs_leaderboard")==="1";}catch(e){return false;}}
+function isLb(){if(typeof window.rrViewLb==="boolean")return window.rrViewLb;try{return localStorage.getItem("rr_obs_leaderboard")==="1";}catch(e){return false;}}
 function key(){return isLb()?KEYL:(isPlay()?KEYP:KEYN);}
 var DEFS={rr_zoom_obs:.7,rr_zoom_obs_play:.75,rr_zoom_lb:.95};/* default zoom per view */
 function def(){return DEFS[key()]||1;}
@@ -33,6 +33,7 @@ apply();
 window.addEventListener("resize",apply);
 /* zoom follows what the overlay is showing: courts (rr_zoom_obs), play mode / single court (rr_zoom_obs_play) or the leaderboard (rr_zoom_lb); all set on the main app's Setup page */
 function refresh(){var n=load();if(n!==z){z=n;apply();}}
+window.rrZoomRefresh=refresh;
 window.addEventListener("storage",function(e){if(e.key===KEYN||e.key===KEYP||e.key===KEYL||e.key==="rr_obs_leaderboard"||e.key===null)refresh();});
 setInterval(refresh,1500);
 document.addEventListener("DOMContentLoaded",function(){var g=document.getElementById("grid");if(g&&window.MutationObserver)new MutationObserver(refresh).observe(g,{attributes:true,attributeFilter:["class"]});var lv=document.getElementById("leaderboard-view");if(lv&&window.MutationObserver)new MutationObserver(refresh).observe(lv,{attributes:true,attributeFilter:["style"]});refresh();});
@@ -250,6 +251,9 @@ html[data-theme="original"] .btn-primary,html[data-theme="original"] .lb-toggle-
 html[data-theme="original"] .grad-text,html[data-theme="original"] .logo-main,html[data-theme="original"] .not-ready h2,html[data-theme="original"] .title{background-image:var(--text-grad)}
 html[data-theme="original"] .mc-once-vs{color:var(--win)}
 html[data-theme="original"] .mc-multi-w{color:var(--lose)}
+/* fades: courts <-> leaderboard, and court to court / round to round */
+#grid{transition:opacity .26s ease}
+#courts-view,#leaderboard-view{transition:opacity .35s ease}
 </style>
 </head>
 <body>
@@ -472,6 +476,28 @@ function renderGrid(r, data, singleCourt=null){
   });
 }
 
+let viewLb=null, viewTimer=null, swapping=false, renderKey=null;
+/* crossfade between the courts view and the leaderboard view (the first call just sets it, no fade) */
+function setView(lb){
+  if(viewLb===lb) return;
+  const c=document.getElementById('courts-view'), l=document.getElementById('leaderboard-view');
+  const show=lb?l:c, hide=lb?c:l, first=(viewLb===null);
+  viewLb=lb; clearTimeout(viewTimer);
+  if(first){ hide.style.display='none'; show.style.display=''; show.style.opacity=''; window.rrViewLb=lb; if(window.rrZoomRefresh) window.rrZoomRefresh(); return; }
+  hide.style.opacity=0;
+  viewTimer=setTimeout(function(){
+    hide.style.display='none'; hide.style.opacity='';
+    show.style.opacity=0; show.style.display='';
+    window.rrViewLb=lb; if(window.rrZoomRefresh) window.rrZoomRefresh();   /* zoom changes while nothing is visible */
+    void show.offsetWidth; show.style.opacity=1;
+  },350);
+}
+/* fade the courts grid out, swap its content, fade back in */
+function fadeSwap(fn){
+  const g=document.getElementById('grid'); swapping=true; g.style.opacity=0;
+  setTimeout(function(){ try{ fn(); }finally{ swapping=false; void g.offsetWidth; g.style.opacity=1; } },260);
+}
+
 function navRound(delta){
   obsRound=Math.max(0,Math.min(numRounds-1,obsRound+delta));
   localStorage.setItem('rr_round',obsRound); // shared with the main app — keeps Play/Score Sheet in sync too
@@ -480,10 +506,16 @@ function navRound(delta){
 
 function render(){
   const data=lastData;
-  document.getElementById('round-label').textContent=`Round ${obsRound+1} of ${numRounds}`;
-  document.getElementById('btn-prev').disabled=obsRound===0;
-  document.getElementById('btn-next').disabled=obsRound===(numRounds-1);
-  renderGrid(obsRound,data,cycleActive?cycleCourtIdx:null);
+  const key=obsRound+'|'+(cycleActive?cycleCourtIdx:'all');
+  const draw=function(){
+    document.getElementById('round-label').textContent=`Round ${obsRound+1} of ${numRounds}`;
+    document.getElementById('btn-prev').disabled=obsRound===0;
+    document.getElementById('btn-next').disabled=obsRound===(numRounds-1);
+    renderGrid(obsRound,data,cycleActive?cycleCourtIdx:null);
+  };
+  if(renderKey!==null && key!==renderKey){ renderKey=key; fadeSwap(draw); return; }   // new round or next court: fade
+  renderKey=key;
+  if(!swapping) draw();                                                               // same content: plain refresh
 }
 
 function startCycle(){
@@ -495,11 +527,12 @@ function startCycle(){
   const ind=document.getElementById('court-ind');
   ind.style.display='';
   ind.textContent=`Court 1 / ${numCourts}`;
+  renderKey=null;
   if(lastData) renderGrid(obsRound,lastData,0);
   cycleTimer=setInterval(()=>{
     cycleCourtIdx=(cycleCourtIdx+1)%numCourts;
     document.getElementById('court-ind').textContent=`Court ${cycleCourtIdx+1} / ${numCourts}`;
-    if(lastData) renderGrid(obsRound,lastData,cycleCourtIdx);
+    if(lastData) render();
   },3000);
 }
 
@@ -511,6 +544,7 @@ function stopCycle(){
   document.getElementById('play-btn').textContent='▶ Play';
   document.getElementById('grid').classList.remove('single');
   document.getElementById('court-ind').style.display='none';
+  renderKey=null;
   if(lastData) renderGrid(obsRound,lastData,null);
 }
 
@@ -560,8 +594,7 @@ function load(){
     // of touching the courts grid so the courts logic below can just be
     // skipped entirely while the leaderboard is showing.
     const lbMode = localStorage.getItem('rr_obs_leaderboard')==='1';
-    document.getElementById('courts-view').style.display = lbMode ? 'none' : '';
-    document.getElementById('leaderboard-view').style.display = lbMode ? '' : 'none';
+    setView(lbMode);
     if(lbMode){
       document.getElementById('status-txt').textContent='Live · Leaderboard · '+new Date().toLocaleTimeString();
       return;
