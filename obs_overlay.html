@@ -10,12 +10,15 @@ window.addEventListener("storage",function(e){if(e.key==="rr_theme"||e.key===nul
 setInterval(window.rrApplyTheme,1500);})();</script>
 <script>/* page zoom: independent of browser zoom. Keys + / - / 0, or hover the bottom-right corner. Saved as "rr_zoom_obs"; ?zoom=1.25 in the URL overrides. */
 (function(){
-var KEYN="rr_zoom_obs",KEYP="rr_zoom_obs_play",d=document.documentElement,z=1,label=null,pill=null,hideT=0,framed=false,override=null;
+var KEYN="rr_zoom_obs",KEYP="rr_zoom_obs_play",KEYL="rr_zoom_lb",d=document.documentElement,z=1,label=null,pill=null,hideT=0,framed=false,override=null;
 try{framed=window.top!==window.self;}catch(e){framed=true;}
 function clampZ(v){v=parseFloat(v);if(!(v>0))return 1;return Math.min(2,Math.max(.5,Math.round(v*100)/100));}
 function isPlay(){var g=document.getElementById("grid");return !!(g&&g.classList.contains("single"));}
-function key(){return isPlay()?KEYP:KEYN;}
-function load(){if(override!==null)return override;try{return clampZ(localStorage.getItem(key())||1);}catch(e){return 1;}}
+function isLb(){try{return localStorage.getItem("rr_obs_leaderboard")==="1";}catch(e){return false;}}
+function key(){return isLb()?KEYL:(isPlay()?KEYP:KEYN);}
+var DEFS={rr_zoom_obs:.7,rr_zoom_obs_play:.75,rr_zoom_lb:.95};/* default zoom per view */
+function def(){return DEFS[key()]||1;}
+function load(){if(override!==null)return override;try{var v=localStorage.getItem(key());return v===null?def():clampZ(v);}catch(e){return def();}}
 try{var q=new URLSearchParams(location.search).get("zoom");if(q)override=clampZ(q);}catch(e){}
 z=load();
 if(false&&framed)z=1;
@@ -28,18 +31,18 @@ function setZ(v,save){override=null;z=clampZ(v);apply();if(save!==false){try{loc
 function flash(){if(!pill)return;pill.classList.add("on");clearTimeout(hideT);hideT=setTimeout(function(){if(!pill.matches(":hover"))pill.classList.remove("on");},2200);}
 apply();
 window.addEventListener("resize",apply);
-/* two zoom levels: normal layout (rr_zoom_obs) and play mode / single court (rr_zoom_obs_play); both set on the main app's Setup page */
+/* zoom follows what the overlay is showing: courts (rr_zoom_obs), play mode / single court (rr_zoom_obs_play) or the leaderboard (rr_zoom_lb); all set on the main app's Setup page */
 function refresh(){var n=load();if(n!==z){z=n;apply();}}
-window.addEventListener("storage",function(e){if(e.key===KEYN||e.key===KEYP||e.key===null)refresh();});
+window.addEventListener("storage",function(e){if(e.key===KEYN||e.key===KEYP||e.key===KEYL||e.key==="rr_obs_leaderboard"||e.key===null)refresh();});
 setInterval(refresh,1500);
-document.addEventListener("DOMContentLoaded",function(){var g=document.getElementById("grid");if(g&&window.MutationObserver)new MutationObserver(refresh).observe(g,{attributes:true,attributeFilter:["class"]});refresh();});
+document.addEventListener("DOMContentLoaded",function(){var g=document.getElementById("grid");if(g&&window.MutationObserver)new MutationObserver(refresh).observe(g,{attributes:true,attributeFilter:["class"]});var lv=document.getElementById("leaderboard-view");if(lv&&window.MutationObserver)new MutationObserver(refresh).observe(lv,{attributes:true,attributeFilter:["style"]});refresh();});
 if(false&&framed)return;
 window.addEventListener("keydown",function(e){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   var t=e.target&&e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||(e.target&&e.target.isContentEditable))return;
   if(e.key==="+"||e.key==="="){setZ(z+.1);e.preventDefault();}
   else if(e.key==="-"||e.key==="_"){setZ(z-.1);e.preventDefault();}
-  else if(e.key==="0"){setZ(1);e.preventDefault();}
+  else if(e.key==="0"){setZ(def());e.preventDefault();}
 });
 document.addEventListener("DOMContentLoaded",function(){
   var st=document.createElement("style");
@@ -47,7 +50,7 @@ document.addEventListener("DOMContentLoaded",function(){
   d.appendChild(st);
   pill=document.createElement("div");pill.id="rr-zoom";pill.title="Zoom this page (keys: + / - / 0)";
   var m=document.createElement("button");m.textContent="\u2212";m.onclick=function(){setZ(z-.1);};
-  label=document.createElement("button");label.className="rr-z-l";label.title="Reset to 100%";label.onclick=function(){setZ(1);};
+  label=document.createElement("button");label.className="rr-z-l";label.title="Reset to default";label.onclick=function(){setZ(def());};
   var p=document.createElement("button");p.textContent="+";p.onclick=function(){setZ(z+.1);};
   pill.appendChild(m);pill.appendChild(label);pill.appendChild(p);d.appendChild(pill);
   label.textContent=Math.round(z*100)+"%";

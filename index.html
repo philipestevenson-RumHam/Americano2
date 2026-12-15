@@ -1005,7 +1005,7 @@ html[data-theme="daylight"] body::before{opacity:.02}
     <h2>Display Zoom</h2>
     <p style="color:var(--muted);font-size:0.82rem;margin-top:0.5rem">Set the zoom for each page separately, so every screen can be fitted individually. This works the same on your desktop and on GitHub Pages, unlike browser zoom (leave the browser at 100%). Saved on this device; open pages update by themselves.</p>
     <div class="zoom-grid" id="zoom-grid"></div>
-    <div style="margin-top:1rem"><button type="button" class="btn btn-secondary" id="zoom-reset-all">Reset all to 100%</button></div>
+    <div style="margin-top:1rem"><button type="button" class="btn btn-secondary" id="zoom-reset-all">Reset all to defaults</button></div>
   </div>
 </div>
 
@@ -4238,23 +4238,24 @@ function showScoringExplainer() {
   var ROWS=[['rr_zoom_index','Host page','This app: Setup, Play, Score Sheet and the other tabs'],
             ['rr_zoom_obs','OBS overlay','Normal layout: all courts'],
             ['rr_zoom_obs_play','OBS overlay: play mode','Single court, while Play Cycle is running'],
-            ['rr_zoom_lb','Leaderboard page','The standalone leaderboard window']];
+            ['rr_zoom_lb','Leaderboard page','Leaderboard window, and the leaderboard shown on the OBS overlay']];
   var g=document.getElementById('zoom-grid'); if(!g) return;
-  function get(k){try{var v=parseFloat(localStorage.getItem(k));return v>0?Math.min(2,Math.max(.5,v)):1;}catch(e){return 1;}}
+  var DEF={rr_zoom_index:1,rr_zoom_obs:.7,rr_zoom_obs_play:.75,rr_zoom_lb:.95};
+  function get(k){var df=DEF[k]||1;try{var v=parseFloat(localStorage.getItem(k));return v>0?Math.min(2,Math.max(.5,v)):df;}catch(e){return df;}}
   function put(k,v){try{localStorage.setItem(k,String(v));}catch(e){} if(k==='rr_zoom_index'&&window.rrApplyZoom) window.rrApplyZoom();}
   var rows={};
   function paint(k){var r=rows[k]; if(!r) return; var p=Math.round(get(k)*100); r.inp.value=p; r.val.textContent=p+'%';}
   ROWS.forEach(function(d){
     var k=d[0], row=document.createElement('div'); row.className='zoom-row';
-    row.innerHTML='<div class="zoom-lbl"><b>'+d[1]+'</b><span>'+d[2]+'</span></div><input type="range" min="50" max="200" step="5"><span class="zoom-val"></span><button type="button" class="btn btn-secondary zoom-reset">100%</button>';
+    row.innerHTML='<div class="zoom-lbl"><b>'+d[1]+'</b><span>'+d[2]+'</span></div><input type="range" min="50" max="200" step="5"><span class="zoom-val"></span><button type="button" class="btn btn-secondary zoom-reset">Default</button>';
     var inp=row.querySelector('input'), val=row.querySelector('.zoom-val');
     rows[k]={inp:inp,val:val};
     inp.addEventListener('input',function(){ val.textContent=inp.value+'%'; if(k!=='rr_zoom_index') put(k,inp.value/100); });
     inp.addEventListener('change',function(){ put(k,inp.value/100); });
-    row.querySelector('.zoom-reset').onclick=function(){ put(k,1); paint(k); };
+    row.querySelector('.zoom-reset').onclick=function(){ put(k,DEF[k]); paint(k); };
     g.appendChild(row); paint(k);
   });
-  document.getElementById('zoom-reset-all').onclick=function(){ ROWS.forEach(function(d){ put(d[0],1); paint(d[0]); }); };
+  document.getElementById('zoom-reset-all').onclick=function(){ ROWS.forEach(function(d){ put(d[0],DEF[d[0]]); paint(d[0]); }); };
   window.addEventListener('storage',function(e){ if(e.key===null) ROWS.forEach(function(d){paint(d[0]);}); else paint(e.key); });
   window.addEventListener('rr-zoom',function(){ paint('rr_zoom_index'); });
 })();
