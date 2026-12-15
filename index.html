@@ -741,9 +741,9 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 }
 
 /* ===== AMERICANA SCREENPRINT SKIN: flat spot colours, ink keylines, hard shadows ===== */
-html[data-theme="americana"]{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#D9381E;--mustard:#F4B731;
---navy:#17110D;--slate:#E6D6A6;--card:#FBF3DA;--card2:#F3E6C0;--text:#17110D;--muted:#6B5A44;--accent:#D9381E;--accent2:#1E6F7C;
---win:#1E7B4A;--lose:#B3271A;--court:#1E6F7C;--court-light:#2A8A99;--border:rgba(23,17,13,.3);--grad:linear-gradient(#D9381E,#D9381E);
+html[data-theme="americana"]{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#CC3319;--mustard:#F4B731;
+--navy:#17110D;--slate:#E6D6A6;--card:#FBF3DA;--card2:#F3E6C0;--text:#17110D;--muted:#6B5A44;--accent:#CC3319;--accent2:#1E6F7C;
+--win:#1E7B4A;--lose:#B3271A;--court:#1E6F7C;--court-light:#2A8A99;--border:rgba(23,17,13,.3);--grad:linear-gradient(#CC3319,#CC3319);
 --burst:repeating-conic-gradient(from 0deg at 88% -8%,#247C8B 0 5deg,#1E6F7C 5deg 10deg)}
 :where(html[data-theme="americana"]) body{background:var(--burst);background-attachment:fixed;color:var(--text);font-family:'Barlow Condensed',sans-serif}
 :where(html[data-theme="americana"]) body::before{z-index:50;opacity:.1;mix-blend-mode:multiply}
@@ -825,7 +825,7 @@ html[data-theme="americana"]{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--te
 :where(html[data-theme="americana"]) .fixtures-tab{color:var(--ink);font-weight:700;border-bottom-width:4px}
 :where(html[data-theme="americana"]) .fixtures-tab.active{color:var(--tomato);border-bottom-color:var(--tomato)}
 :where(html[data-theme="americana"]) .prog-bar{background:var(--paper);border:2px solid var(--ink);height:12px}
-:where(html[data-theme="americana"]) .prog-fill{background:repeating-linear-gradient(-45deg,#D9381E 0 8px,#B82D16 8px 16px)}
+:where(html[data-theme="americana"]) .prog-fill{background:repeating-linear-gradient(-45deg,#CC3319 0 8px,#B82D16 8px 16px)}
 :where(html[data-theme="americana"]) .alert{background:var(--mustard);border:3px solid var(--ink);color:var(--ink);font-weight:600;box-shadow:3px 3px 0 var(--ink)}
 @media (max-width:768px){:where(html[data-theme="americana"]) .page{width:calc(100% - 1rem);padding:1rem}:where(html[data-theme="americana"]) .nav{padding:0 .75rem}}
 
@@ -879,6 +879,18 @@ html:not([data-theme="americana"]) .nav-logo-img{display:block;height:48px;width
 
 /* ===== BACKGROUND LOGO TILE: halved on the light themes (Americana .12 -> .06, Daylight .04 -> .02); dark themes unchanged ===== */
 html[data-theme="daylight"] body::before{opacity:.02}
+/* ===== READABILITY FIXES (contrast-checked for every theme) ===== */
+:root{--btn-grad:var(--grad);--text-grad:var(--grad)}
+html[data-theme="neon"]{--btn-grad:linear-gradient(135deg,#007f99,#7c3aed,#5b21b6);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#ce655a;--lose-rgb:206,101,90}
+html[data-theme="midnight"]{--btn-grad:linear-gradient(135deg,#38bdf8,#6b6ef2,#7b76c2);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#f15c5c;--lose-rgb:241,92,92}
+html[data-theme="forest"]{--btn-grad:linear-gradient(135deg,#4ade80,#a3e635,#769a46);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#ea6b6f;--lose-rgb:234,107,111}
+html[data-theme="sunset"]{--btn-grad:linear-gradient(135deg,#bd5711,#cb3e84,#9d174d);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#f05353;--lose-rgb:240,83,83}
+html[data-theme="graphite"]{--btn-grad:linear-gradient(135deg,#fbbf24,#f59e0b,#be6929);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#f05555;--lose-rgb:240,85,85}
+html[data-theme="daylight"]{--btn-grad:linear-gradient(135deg,#2563eb,#7c3aed,#4c1d95);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--win:#157d3c;--win-rgb:21,125,60}
+html:not([data-theme="americana"]) .btn-primary,html:not([data-theme="americana"]) .lb-toggle-btn.active,html:not([data-theme="americana"]) .play-btn,html:not([data-theme="americana"]) .rank-1{background:var(--btn-grad)}
+html:not([data-theme="americana"]) .grad-text,html:not([data-theme="americana"]) .logo-main,html:not([data-theme="americana"]) .not-ready h2,html:not([data-theme="americana"]) .title{background-image:var(--text-grad)}
+html:not([data-theme="americana"]) .mc-once-vs{color:var(--win)}
+html:not([data-theme="americana"]) .mc-multi-w{color:var(--lose)}
 </style>
 </head>
 <body>
@@ -1975,13 +1987,13 @@ function calcBothPts(sA, sB) {
 let currentLbTab = 1;
 
 // ── Americana screenprint helpers for exported images ──
-const KZ_AMERICANA={ink:'#17110D',paper:'#F3E6C0',paper2:'#FBF3DA',teal:'#1E6F7C',tomato:'#D9381E',red:'#B52A12',mustard:'#F4B731',green:'#1E7B4A',lose:'#B3271A',
+const KZ_AMERICANA={ink:'#17110D',paper:'#F3E6C0',paper2:'#FBF3DA',teal:'#1E6F7C',tomato:'#CC3319',red:'#B52A12',mustard:'#F4B731',green:'#1E7B4A',lose:'#B3271A',
   text:'#17110D',text2:'#47392A',muted:'#6B5A44',onInk:'#FBF3DA',onCol:'#FBF3DA',dark:'#17110D',stripe:'#247C8B',slate:'#E6D6A6',rule:'rgba(23,17,13,0.25)'};
 const KZ=Object.assign({},KZ_AMERICANA);
 // Exported images follow the selected colour theme (called at the start of every canvas build)
 function kzApplyTheme(){
   const id=document.documentElement.getAttribute('data-theme')||'americana';
-  if(id==='americana'){Object.assign(KZ,KZ_AMERICANA);KZ.onFor=bg=>kzLum(bg)>0.55?KZ.dark:KZ.onCol;return;}
+  if(id==='americana'){Object.assign(KZ,KZ_AMERICANA);KZ.onFor=kzOnFor;return;}
   const cs=getComputedStyle(document.documentElement);
   const v=(n,fb)=>(cs.getPropertyValue(n)||'').trim()||fb;
   const navy=v('--navy','#12062a'), text=v('--text','#f0f0ff'), card=v('--card','#1a0e35'), card2=v('--card2',card);
@@ -1994,12 +2006,13 @@ function kzApplyTheme(){
     text:text, text2:text, muted:v('--muted','#8a87b0'), onInk:light?'#ffffff':text, onCol:'#ffffff', dark:'#0b0b10',
     stripe:v('--court-light','#3a9e4a'), slate:v('--slate',card2), rule:v('--border','rgba(128,128,128,0.25)')
   });
-  KZ.onFor=bg=>kzLum(bg)>0.55?KZ.dark:KZ.onCol;
+  KZ.onFor=kzOnFor;
 }
 function kzRGB(c){const k=document.createElement('canvas');k.width=k.height=1;const x=k.getContext('2d');x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);const d=x.getImageData(0,0,1,1).data;return [d[0],d[1],d[2]];}
 function kzLum(c){const [r,g,b]=kzRGB(c).map(n=>{n/=255;return n<=0.03928?n/12.92:Math.pow((n+0.055)/1.055,2.4);});return 0.2126*r+0.7152*g+0.0722*b;}
+function kzOnFor(bg){const L=kzLum(bg),w=(kzLum(KZ.onCol)+.05)/(L+.05),k=(L+.05)/(kzLum(KZ.dark)+.05);return k>w?KZ.dark:KZ.onCol;}
 function kzMix(a,b,t){const A=kzRGB(a),B=kzRGB(b);return 'rgb('+A.map((n,i)=>Math.round(n+(B[i]-n)*t)).join(',')+')';}
-KZ.onFor=bg=>kzLum(bg)>0.55?KZ.dark:KZ.onCol;
+KZ.onFor=kzOnFor;
 const kzDisp=px=>`${px}px "Alfa Slab One", Georgia, serif`;
 const kzBody=(px,w)=>`${w||700} ${px}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`;
 async function kzLoadFonts(){try{await Promise.all([document.fonts.load('20px "Alfa Slab One"'),document.fonts.load('600 20px "Barlow Condensed"'),document.fonts.load('700 20px "Barlow Condensed"'),document.fonts.load('800 20px "Barlow Condensed"')]);}catch(e){}}
@@ -2982,7 +2995,7 @@ function launchConfetti() {
     const H = Math.round(rect.height) || canvas.offsetHeight;
     if(!W || !H) return; // skip if still not laid out
     canvas.width = W; canvas.height = H;
-    const colours = ['#F4B731','#D9381E','#27ae60','#e8b43a','#ffffff','#1E6F7C'];
+    const colours = ['#F4B731','#CC3319','#27ae60','#e8b43a','#ffffff','#1E6F7C'];
     const pieces = Array.from({length: 60}, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
@@ -3949,7 +3962,7 @@ function updateSetupStats() {
 }
 
 // ===================== COLOUR THEMES =====================
-const RR_THEMES=[{id:'americana',name:'Americana',note:'Cream, tomato & teal',bg:'#F3E6C0',card:'#FBF3DA',a:'#D9381E',b:'#1E6F7C'},{id:'neon',name:'Neon Night',note:'Violet & cyan (original)',bg:'#12062a',card:'#1a0e35',a:'#00d4ff',b:'#7c3aed'},{id:'midnight',name:'Midnight',note:'Deep navy & sky blue',bg:'#0a1428',card:'#0d1a33',a:'#38bdf8',b:'#6366f1'},{id:'forest',name:'Forest',note:'Deep green & lime',bg:'#08140d',card:'#0c1d13',a:'#4ade80',b:'#a3e635'},{id:'sunset',name:'Sunset',note:'Plum, orange & pink',bg:'#1f0a14',card:'#270d1b',a:'#f97316',b:'#ec4899'},{id:'graphite',name:'Graphite',note:'Charcoal & amber',bg:'#121214',card:'#18181b',a:'#fbbf24',b:'#f59e0b'},{id:'daylight',name:'Daylight',note:'Light, clean & blue',bg:'#f3f5fa',card:'#ffffff',a:'#2563eb',b:'#7c3aed'}];
+const RR_THEMES=[{id:'americana',name:'Americana',note:'Cream, tomato & teal',bg:'#F3E6C0',card:'#FBF3DA',a:'#CC3319',b:'#1E6F7C'},{id:'neon',name:'Neon Night',note:'Violet & cyan (original)',bg:'#12062a',card:'#1a0e35',a:'#00d4ff',b:'#7c3aed'},{id:'midnight',name:'Midnight',note:'Deep navy & sky blue',bg:'#0a1428',card:'#0d1a33',a:'#38bdf8',b:'#6366f1'},{id:'forest',name:'Forest',note:'Deep green & lime',bg:'#08140d',card:'#0c1d13',a:'#4ade80',b:'#a3e635'},{id:'sunset',name:'Sunset',note:'Plum, orange & pink',bg:'#1f0a14',card:'#270d1b',a:'#f97316',b:'#ec4899'},{id:'graphite',name:'Graphite',note:'Charcoal & amber',bg:'#121214',card:'#18181b',a:'#fbbf24',b:'#f59e0b'},{id:'daylight',name:'Daylight',note:'Light, clean & blue',bg:'#f3f5fa',card:'#ffffff',a:'#2563eb',b:'#7c3aed'}];
 function currentTheme(){ return document.documentElement.getAttribute('data-theme')||'americana'; }
 function renderThemePicker(){
   const el=document.getElementById('theme-grid'); if(!el) return;

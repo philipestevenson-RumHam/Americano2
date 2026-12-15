@@ -126,9 +126,9 @@ body::before{content:'';position:fixed;inset:0;background-image:url('data:image/
 .grid.single .team-label{font-size:clamp(1.2rem,calc(2.4 * var(--vw)),2.2rem);margin-bottom:2%;}
 
 /* ===== AMERICANA SCREENPRINT SKIN: flat spot colours, ink keylines, hard shadows ===== */
-html[data-theme="americana"]{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#D9381E;--mustard:#F4B731;
---navy:#17110D;--slate:#E6D6A6;--card:#FBF3DA;--card2:#F3E6C0;--text:#17110D;--muted:#6B5A44;--accent:#D9381E;--accent2:#1E6F7C;
---win:#1E7B4A;--lose:#B3271A;--court:#1E6F7C;--court-light:#2A8A99;--border:rgba(23,17,13,.3);--grad:linear-gradient(#D9381E,#D9381E);
+html[data-theme="americana"]{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#CC3319;--mustard:#F4B731;
+--navy:#17110D;--slate:#E6D6A6;--card:#FBF3DA;--card2:#F3E6C0;--text:#17110D;--muted:#6B5A44;--accent:#CC3319;--accent2:#1E6F7C;
+--win:#1E7B4A;--lose:#B3271A;--court:#1E6F7C;--court-light:#2A8A99;--border:rgba(23,17,13,.3);--grad:linear-gradient(#CC3319,#CC3319);
 --burst:repeating-conic-gradient(from 0deg at 88% -8%,#247C8B 0 5deg,#1E6F7C 5deg 10deg)}
 :where(html[data-theme="americana"]) body{background:var(--burst);background-attachment:fixed;color:var(--text);font-family:'Barlow Condensed',sans-serif}
 :where(html[data-theme="americana"]) body::before{z-index:50;opacity:.1;mix-blend-mode:multiply}
@@ -189,6 +189,18 @@ html:not([data-theme="americana"]) .logo-img{position:fixed;left:14px;top:12px;h
 
 /* ===== BACKGROUND LOGO TILE: halved on the light themes (Americana .12 -> .06, Daylight .04 -> .02); dark themes unchanged ===== */
 html[data-theme="daylight"] body::before{opacity:.02}
+/* ===== READABILITY FIXES (contrast-checked for every theme) ===== */
+:root{--btn-grad:var(--grad);--text-grad:var(--grad)}
+html[data-theme="neon"]{--btn-grad:linear-gradient(135deg,#007f99,#7c3aed,#5b21b6);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#ce655a;--lose-rgb:206,101,90}
+html[data-theme="midnight"]{--btn-grad:linear-gradient(135deg,#38bdf8,#6b6ef2,#7b76c2);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#f15c5c;--lose-rgb:241,92,92}
+html[data-theme="forest"]{--btn-grad:linear-gradient(135deg,#4ade80,#a3e635,#769a46);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#ea6b6f;--lose-rgb:234,107,111}
+html[data-theme="sunset"]{--btn-grad:linear-gradient(135deg,#bd5711,#cb3e84,#9d174d);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#f05353;--lose-rgb:240,83,83}
+html[data-theme="graphite"]{--btn-grad:linear-gradient(135deg,#fbbf24,#f59e0b,#be6929);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--lose:#f05555;--lose-rgb:240,85,85}
+html[data-theme="daylight"]{--btn-grad:linear-gradient(135deg,#2563eb,#7c3aed,#4c1d95);--text-grad:linear-gradient(135deg,var(--accent),var(--accent2));--win:#157d3c;--win-rgb:21,125,60}
+html:not([data-theme="americana"]) .btn-primary,html:not([data-theme="americana"]) .lb-toggle-btn.active,html:not([data-theme="americana"]) .play-btn,html:not([data-theme="americana"]) .rank-1{background:var(--btn-grad)}
+html:not([data-theme="americana"]) .grad-text,html:not([data-theme="americana"]) .logo-main,html:not([data-theme="americana"]) .not-ready h2,html:not([data-theme="americana"]) .title{background-image:var(--text-grad)}
+html:not([data-theme="americana"]) .mc-once-vs{color:var(--win)}
+html:not([data-theme="americana"]) .mc-multi-w{color:var(--lose)}
 </style>
 </head>
 <body>
@@ -395,7 +407,7 @@ function renderGrid(r, data, singleCourt=null){
     const ctx=canvas.getContext('2d');
     const W=canvas.offsetWidth||200,H=canvas.offsetHeight||200;
     canvas.width=W;canvas.height=H;
-    const cols=['#F4B731','#D9381E','#27ae60','#e8b43a','#ffffff','#1E6F7C'];
+    const cols=['#F4B731','#CC3319','#27ae60','#e8b43a','#ffffff','#1E6F7C'];
     const pieces=Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*H-H,vx:(Math.random()-0.5)*2,vy:Math.random()*3+1,c:cols[Math.floor(Math.random()*cols.length)],w:Math.random()*8+3,h:Math.random()*4+2,r:Math.random()*360}));
     function tick(){
       ctx.clearRect(0,0,W,H);
