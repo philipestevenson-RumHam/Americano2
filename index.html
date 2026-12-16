@@ -1737,6 +1737,7 @@ function renderPlayPage() {
   }
   rb.appendChild(makeLbToggleBtn());
   rb.appendChild(makeCycleToggleBtn());
+  rb.appendChild(makeCopyCourtsBtn());
   document.getElementById('play-subtitle').textContent = `Round ${currentRound+1} of ${numPlayers-1}`;
   renderRound(currentRound);
 }
@@ -3121,6 +3122,70 @@ function makeCycleToggleBtn() {
   btn.innerHTML = obsCycleMode ? '⏹ Stop Cycle' : '▶ Play Cycle';
   btn.title = 'Auto-cycle the OBS overlay through each court, one at a time, every 3 seconds';
   btn.onclick = toggleObsCycle;
+  return btn;
+}
+
+// ===================== COPY COURTS TO CLIPBOARD (for the Zoom chat) =====================
+// Zoom chat has no bold formatting, so use the Unicode "sans-serif bold" letters and digits, which look bold anywhere
+function boldText(str) {
+  return Array.from(str).map(function(ch) {
+    const c = ch.codePointAt(0);
+    if (c >= 65 && c <= 90) return String.fromCodePoint(0x1D5D4 + c - 65);
+    if (c >= 97 && c <= 122) return String.fromCodePoint(0x1D5EE + c - 97);
+    if (c >= 48 && c <= 57) return String.fromCodePoint(0x1D7EC + c - 48);
+    return ch;
+  }).join('');
+}
+
+function buildCourtsText(r) {
+  const nm = pi => {
+    const base = ((players[pi] || '') + '').trim() || ('Player ' + (pi + 1));
+    const ex = extraForBase(pi);
+    const exName = ex !== null ? (((extras[ex - numPlayers] || {}).name || '') + '').trim() : '';
+    const names = [];
+    if (!isAbsent(pi, r)) names.push(base);
+    if (ex !== null && exName && !isExtraAbsent(ex, r)) names.push(exName);
+    return names.length ? names.join(' + ') : '(empty slot)';
+  };
+  const out = ['🏆 ' + boldText('AMERICANO: ROUND ' + (r + 1) + ' of ' + (numPlayers - 1)), '━━━━━━━━━━━━━━━━━━━━'];
+  for (let c = 0; c < numPlayers / 4; c++) {
+    const m = schedule[r][c];
+    out.push('',
+      '🏟️ ' + boldText('COURT ' + String(c + 1).padStart(2, '0')),
+      '🔵 ' + nm(m.teamA[0]),
+      '🔵 ' + nm(m.teamA[1]),
+      '⚔️ vs ⚔️',
+      '🟠 ' + nm(m.teamB[0]),
+      '🟠 ' + nm(m.teamB[1]));
+  }
+  out.push('', 'Good luck everyone! 🍀');
+  return out.join('\n');
+}
+
+function copyTextToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise(function(resolve, reject) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); }
+    document.body.removeChild(ta);
+  });
+}
+
+function makeCopyCourtsBtn() {
+  const btn = document.createElement('button');
+  btn.className = 'lb-toggle-btn';
+  const label = '📋 Copy Courts';
+  btn.textContent = label;
+  btn.title = "Copy this round's courts and players to the clipboard, ready to paste into the Zoom chat";
+  btn.onclick = function() {
+    copyTextToClipboard(buildCourtsText(currentRound)).then(function() {
+      btn.textContent = '✓ Copied!';
+    }, function() {
+      btn.textContent = '⚠ Copy failed';
+    }).then(function() { setTimeout(function() { btn.textContent = label; }, 1800); });
+  };
   return btn;
 }
 
